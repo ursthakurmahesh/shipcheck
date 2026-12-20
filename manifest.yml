@@ -1,0 +1,94 @@
+modules:
+  jira:issuePanel:
+    - key: shipcheck-issue-panel
+      resource: panel
+      resolver:
+        function: resolver
+      render: native
+      title: ShipCheck
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  jira:projectPage:
+    - key: shipcheck-project-page
+      resource: page
+      resolver:
+        function: resolver
+      render: native
+      title: ShipCheck
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  rovo:mcp:
+    - key: shipcheck-mcp
+      name: ShipCheck for Jira
+      tools:
+        - shipcheck-score-issue
+        - shipcheck-handoff-brief
+        - shipcheck-project-risks
+  action:
+    - key: shipcheck-score-issue
+      name: Score issue ship readiness
+      function: scoreIssue
+      actionVerb: GET
+      description: Score how ready a Jira issue is to ship, with the failing checks and their evidence.
+      inputs:
+        issueKey:
+          title: Jira issue key
+          type: string
+          required: true
+          description: The issue to score, for example SHIP-42
+    - key: shipcheck-handoff-brief
+      name: Write issue handoff brief
+      function: handoffBrief
+      actionVerb: GET
+      description: Write a handoff brief for a Jira issue - state, blockers, what is holding it back, next actions.
+      inputs:
+        issueKey:
+          title: Jira issue key
+          type: string
+          required: true
+          description: The issue to summarise, for example SHIP-42
+    - key: shipcheck-project-risks
+      name: Name at-risk issues in a project
+      function: projectRisks
+      actionVerb: GET
+      description: Score every open issue in a Jira project and return the ones most at risk of not shipping, worst first.
+      inputs:
+        projectKey:
+          title: Jira project key
+          type: string
+          required: true
+          description: The project to scan, for example SHIP
+        limit:
+          title: How many issues to score
+          type: integer
+          required: false
+          description: Maximum number of open issues to score, 25 by default, 50 at most
+  function:
+    - key: resolver
+      handler: resolvers.handler
+    - key: scoreIssue
+      handler: index.scoreIssue
+    - key: handoffBrief
+      handler: index.handoffBrief
+    - key: projectRisks
+      handler: index.projectRisks
+resources:
+  - key: panel
+    path: src/frontend/panel.jsx
+  - key: page
+    path: src/frontend/page.jsx
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/8698edea-bbf6-40ee-8390-a82cc43c210b
+  rovo:
+    tag: shipchk
+    description: Score whether a Jira issue is ready to ship from its linked context
+    keywords:
+      - ship readiness
+      - blockers
+      - risk
+permissions:
+  scopes:
+    - read:jira-work
+    - read:jira-user
